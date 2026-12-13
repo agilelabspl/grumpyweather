@@ -106,8 +106,15 @@ def tool(state, char="cat", live=False, label="", place="tool"):
   <div class="tool-chars" aria-label="Pick a character"></div>
   <div class="tool-actions">
     <button type="button" class="btn btn-ghost" data-act="again">New line</button>
-    <button type="button" class="btn btn-ghost" data-act="copy">Copy</button>
-    <button type="button" class="btn btn-sun" data-act="card">Save card</button>
+    <button type="button" class="btn btn-sun" data-act="share">Share</button>
+    <button type="button" class="btn btn-ghost" data-act="card">Save card</button>
+  </div>
+  <div class="share-menu" hidden>
+    <a data-net="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+    <a data-net="x" target="_blank" rel="noopener">X</a>
+    <a data-net="facebook" target="_blank" rel="noopener">Facebook</a>
+    <a data-net="email">Email</a>
+    <button type="button" data-net="link">Copy link</button>
   </div>
   <p class="tool-msg" role="status"></p>
   <div class="tool-cta"><span>Get this on your Home Screen, every day.</span>{badge(place, 42)}</div>
@@ -122,7 +129,7 @@ def group_of(state):
 
 def quote_list(lines):
     return '<ol class="quotes">' + "".join(
-        '<li><span class="q">%s</span><button type="button">Copy</button></li>' % e(x) for x in lines) + "</ol>"
+        '<li><span class="q">%s</span></li>' % e(x) for x in lines) + "</ol>"
 
 def faq_html(items):
     return '<div class="faq">' + "".join(
@@ -138,8 +145,8 @@ NAV = [("/funny-weather-quotes/", "Quotes"), ("/sarcastic-weather-forecast/", "F
 
 FOOT = {
     "The app": [("/", "Whatever Weather app"), ("/funny-weather-widget/", "Funny weather widget"),
-                ("/characters/", "The characters"), ("/grumpy-cat-weather/", "Grumpy cat weather"),
-                ("/carrot-weather-alternative/", "CARROT Weather alternative")],
+                ("/characters/", "The characters"), ("/grumpy-cat-weather/", "Tommy, the grumpy weather cat"),
+                ("/best-funny-weather-apps/", "Best funny weather apps")],
     "Free tools": [("/sarcastic-weather-forecast/", "Sarcastic weather forecast"),
                    ("/funny-weather-quotes/", "Funny weather quotes"),
                    ("/weather-captions-for-instagram/", "Weather captions"),
@@ -206,7 +213,7 @@ def layout(slug, title, desc, body, crumbs=None, schema=None, og_img="/img/og/ho
 <footer><div class="shell">
 <div class="foot-grid">{foot}</div>
 <p>Whatever Weather (formerly Grumpy Weather) is a sarcastic weather app for iPhone. Weather data on this site comes from OpenWeather, the same source the app uses.</p>
-<p>Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc. CARROT Weather is a trademark of its owner. This site is not affiliated with them.</p>
+<p>Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc.</p>
 <p>&copy; 2026 Whatever Weather</p>
 </div></footer>
 <script src="/assets/ww-data.js" defer></script>
@@ -231,86 +238,86 @@ def related(exclude):
 # ---------------------------------------------------------------- quote pages
 QUOTE_PAGES = [
     dict(slug="funny-rain-quotes", group="rain", state="rain", char="cat", label="Rainy day",
-         title="Funny Rain Quotes: %d Sarcastic Lines for Rainy Days",
+         title="Funny Rain Quotes: Sarcastic Lines for Rainy Days",
          h1="Funny rain quotes for people who are done with rain",
-         desc="%d funny, sarcastic rain quotes from the Whatever Weather app. Short lines for captions and texts, plus a free tool that writes a grumpy line for the rain in your city.",
-         intro="Rain again. These are the lines our grumpy characters say when it rains in the app. Short enough for an Instagram caption, rude enough for the group chat. Tap Copy, or make a picture card with the tool.",
+         desc="Funny, sarcastic rain quotes from the Whatever Weather app. Short lines for captions and texts, plus a free tool that writes a grumpy line for the rain in your city.",
+         intro="Rain again. These are the lines our grumpy characters say when it rains in the app. Short enough for an Instagram caption, rude enough for the group chat. Type your city in the tool to get one for your own weather, then share it.",
          uses=["Caption a window photo with water running down it.", "Reply to the friend who said the forecast looked fine.", "Put one under a photo of your ruined shoes."],
          faq=[("What is a good short funny rain quote?", "Try “{q0}” or “{q1}”. Both fit in a caption and need no context."),
-              ("Can I use these rain quotes on Instagram?", "Yes. Copy any line for a caption or story. If you want a picture, the Save card button makes a square image with the character and the line."),
+              ("Can I use these rain quotes on Instagram?", "Yes. Use any line as a caption or story. If you want a picture, the Save card button makes a square image with the character and the line."),
               ("Where do these quotes come from?", "They are written for the Whatever Weather iPhone app, where a character says one of them whenever it rains where you are.")]),
     dict(slug="funny-snow-quotes", group="snow_ice", state="snow", char="dog", label="Snow day",
-         title="Funny Snow Quotes: %d Sarcastic Lines for Snow and Ice",
+         title="Funny Snow Quotes: Sarcastic Lines for Snow and Ice",
          h1="Funny snow quotes for people who did not ask for snow",
-         desc="%d funny snow quotes and sarcastic winter lines from the Whatever Weather app. Copy them for captions or make a snow day picture card for free.",
+         desc="Funny snow quotes and sarcastic winter lines from the Whatever Weather app. Use them for captions or make a snow day picture card for free.",
          intro="Snow is pretty for about ten minutes. After that you get these lines. They come from the app, where a character reacts to snow, sleet and ice where you live.",
          uses=["Caption the photo of your car under a snow pile.", "Send one to the friend who loves winter.", "Use as a letter board line for January."],
          faq=[("What is a funny thing to say about snow?", "“{q0}” works for most people. For a darker one try “{q2}”."),
-              ("Are these good winter captions for Instagram?", "Yes. They are short and work for snow, sleet and ice photos. Copy one or save a picture card."),
+              ("Are these good winter captions for Instagram?", "Yes. They are short and work for snow, sleet and ice photos. Tap Share or save a picture card."),
               ("Does the app react to real snow?", "Yes. Whatever Weather checks the weather where you are and shows a snow line when it snows.")]),
     dict(slug="funny-hot-weather-quotes", group="heat", state="extreme_heat", char="devil", label="Heatwave",
-         title="Funny Hot Weather Quotes: %d Sarcastic Lines for a Heatwave",
+         title="Funny Hot Weather Quotes: Sarcastic Lines for a Heatwave",
          h1="Funny hot weather quotes for when the sun is personal",
-         desc="%d funny and sarcastic hot weather quotes for heatwaves and summer days. Copy a line for a caption or make a picture card with the grumpy characters.",
+         desc="Funny and sarcastic hot weather quotes for heatwaves and summer days. Use one as a caption or make a picture card with the grumpy characters.",
          intro="When it gets hot, the characters in Whatever Weather lose what little patience they had. These are the heat lines from the app. Use them before you melt.",
          uses=["Caption a photo of a thermometer.", "Reply to the coworker who says it is a lovely day.", "Send one from the only shady spot in the park."],
          faq=[("What is a funny saying about hot weather?", "“{q0}” is a favourite. “{q1}” also works."),
               ("When does the app use hot weather lines?", "The app switches to heat lines when the temperature reaches 30°C (86°F) on a calm day."),
-              ("Can I share these quotes?", "Yes. Copy the text or save a picture card and post it anywhere.")]),
+              ("Can I share these quotes?", "Yes. Tap Share or save a picture card and post it anywhere.")]),
     dict(slug="funny-cold-weather-quotes", group="cold", state="cold", char="death", label="Freezing",
-         title="Funny Cold Weather Quotes: %d Sarcastic Lines for Freezing Days",
+         title="Funny Cold Weather Quotes: Sarcastic Lines for Freezing Days",
          h1="Funny cold weather quotes for freezing days",
-         desc="%d funny, sarcastic cold weather quotes for freezing mornings. Copy one for a caption or text, or make a grumpy picture card for free.",
+         desc="Funny, sarcastic cold weather quotes for freezing mornings. Use one as a caption, or make a grumpy picture card for free.",
          intro="Cold weather gets its own set of lines in Whatever Weather. These show up when it is at or below freezing and the sky is calm. Wrap up, then complain.",
          uses=["Caption the frost on your windshield.", "Send one when someone asks if you are coming out.", "Post with a photo of your breath in the air."],
          faq=[("What is a funny cold weather quote?", "“{q0}” or “{q1}”. Short and easy to send."),
               ("When does the app show cold weather lines?", "When the temperature is 0°C (32°F) or below on a calm day. Snow and storms get their own lines."),
               ("Is there a cold weather picture I can share?", "Yes. Pick a character in the tool above and tap Save card.")]),
     dict(slug="funny-sunny-day-quotes", group="clear_day", state="clear_day", char="cat", label="Sunny day",
-         title="Funny Sunny Day Quotes: %d Sarcastic Lines About the Sun",
+         title="Funny Sunny Day Quotes: Sarcastic Lines About the Sun",
          h1="Funny sunny day quotes for people who hate sunny days",
-         desc="%d funny, sarcastic sunny day quotes for people who are not impressed by blue skies. Copy a caption or make a picture card with a grumpy character.",
+         desc="Funny, sarcastic sunny day quotes for people who are not impressed by blue skies. Grab a caption or make a picture card with a grumpy character.",
          intro="Everyone posts happy sunny day quotes. These are the other kind. In Whatever Weather a clear sky gets a grumpy line, because someone has to say it.",
          uses=["Caption your beach photo ironically.", "Answer the friend who says it is a perfect day.", "Post one under the brightest selfie you have."],
          faq=[("What is a short funny sunny day quote?", "“{q0}”, or “{q1}”."),
-              ("Are there clean versions?", "Yes. The first lines on this page have no swearing. Lines with swearing are near the end and partly hidden."),
+              ("Are there clean versions?", "Yes. Every line on this page is clean. The app has ruder ones too."),
               ("Does the app have night lines too?", "Yes. A clear night gets its own set of lines in the app.")]),
     dict(slug="funny-cloudy-day-quotes", group="clouds", state="overcast", char="death", label="Cloudy day",
-         title="Funny Cloudy Day Quotes: %d Sarcastic Lines for Gloomy Days",
+         title="Funny Cloudy Day Quotes: Sarcastic Lines for Gloomy Days",
          h1="Funny cloudy day quotes for grey, gloomy days",
-         desc="%d funny cloudy day quotes and sarcastic lines for gloomy grey weather. Copy one for a caption or make a picture card for free.",
+         desc="Funny cloudy day quotes and sarcastic lines for gloomy grey weather. Use one as a caption or make a picture card for free.",
          intro="Not raining, not sunny, just grey. The app has a set of lines for clouds and overcast skies. Here they are.",
          uses=["Caption a grey skyline.", "Send one on a Monday that looks like this.", "Use on a gloomy day story."],
          faq=[("What is a funny quote about a cloudy day?", "“{q0}” is a good start."),
               ("When does the app use cloudy lines?", "For partly cloudy, scattered clouds and overcast skies."),
               ("Can I make a picture with this quote?", "Yes. Use Save card in the tool above.")]),
     dict(slug="funny-windy-day-quotes", group="wind", state="strong_wind", char="dog", label="Windy day",
-         title="Funny Windy Day Quotes: %d Sarcastic Lines for Wind",
+         title="Funny Windy Day Quotes: Sarcastic Lines for Wind",
          h1="Funny windy day quotes for bad hair days",
-         desc="%d funny windy day quotes and sarcastic lines about wind. Short captions you can copy, plus a free grumpy picture card maker.",
+         desc="Funny windy day quotes and sarcastic lines about wind. Short captions, plus a free grumpy picture card maker.",
          intro="Wind ruins hair, umbrellas and plans. The app has lines for strong wind, and they are below.",
          uses=["Caption a photo with your hair everywhere.", "Send one with a picture of a broken umbrella.", "Post on a blustery day story."],
          faq=[("What is a funny caption for a windy day?", "“{q0}” or “{q1}”."),
               ("When does the app show wind lines?", "When OpenWeather reports squalls or strong wind where you are."),
-              ("Can I share these?", "Yes. Copy them or save a picture card.")]),
+              ("Can I share these?", "Yes. Tap Share or save a picture card.")]),
     dict(slug="funny-thunderstorm-quotes", group="storm", state="thunderstorm", char="devil", label="Thunderstorm",
-         title="Funny Thunderstorm Quotes: %d Sarcastic Lines for Storms",
+         title="Funny Thunderstorm Quotes: Sarcastic Lines for Storms",
          h1="Funny thunderstorm quotes for loud, dramatic weather",
-         desc="%d funny thunderstorm quotes and sarcastic storm lines from the Whatever Weather app. Copy one or make a free picture card.",
+         desc="Funny thunderstorm quotes and sarcastic storm lines from the Whatever Weather app. Share one or make a free picture card.",
          intro="Thunder, lightning, hail and the odd tornado all share one set of lines in the app. Stay inside and read them.",
          uses=["Caption a lightning photo.", "Text one to the friend who is scared of thunder.", "Post during a power cut, if your battery lasts."],
          faq=[("What is a funny thunderstorm quote?", "“{q0}” is a good one."),
               ("Does the app joke during dangerous weather?", "The characters stay grumpy, but the app always shows the real condition. Check official warnings for safety."),
               ("Can I make a storm picture?", "Yes. Use Save card in the tool above.")]),
     dict(slug="funny-foggy-day-quotes", group="low_visibility", state="mist_fog", char="cat", label="Foggy day",
-         title="Funny Foggy Day Quotes: %d Sarcastic Lines for Fog and Haze",
+         title="Funny Foggy Day Quotes: Sarcastic Lines for Fog and Haze",
          h1="Funny foggy day quotes for when you cannot see a thing",
-         desc="%d funny foggy day quotes and sarcastic lines for mist, haze and dust. Copy one or make a free picture card.",
+         desc="Funny foggy day quotes and sarcastic lines for mist, haze and dust. Share one or make a free picture card.",
          intro="Fog, mist, haze, smoke and dust get one set of lines in the app. They are below. You may need to squint.",
          uses=["Caption a misty morning photo.", "Send one when you are late because of fog.", "Post a hazy skyline with one of these."],
          faq=[("What is a funny caption for fog?", "“{q0}” works well."),
               ("When does the app use these lines?", "For mist, fog, haze, smoke, dust and sand."),
-              ("Can I share these quotes?", "Yes. Copy them or save a picture card.")]),
+              ("Can I share these quotes?", "Yes. Tap Share or save a picture card.")]),
 ]
 QUOTE_LINKS = [(q["slug"], q["h1"].split(" for ")[0].replace("Funny ", "Funny ")) for q in QUOTE_PAGES]
 
@@ -322,20 +329,20 @@ def quote_page(q):
     qs = RAW_CLEAN[q["group"]] or lines
     fill = {"q0": e(qs[0]), "q1": e(qs[1 % len(qs)]), "q2": e(qs[2 % len(qs)])}
     faq = [(a, b.format(**fill)) for a, b in q["faq"]]
-    title = q["title"] % n
+    title = q["title"]
     crumbs = [("/", "Home"), ("/funny-weather-quotes/", "Funny weather quotes"), ("/%s/" % q["slug"], q["label"] + " quotes")]
     body = f'''<section class="hero"><div class="shell hero-grid">
 <div>
-<div class="eyebrow">{n} lines from the app</div>
+<div class="eyebrow">From the Whatever Weather app</div>
 <h1>{e(q["h1"])}</h1>
 <p class="lead">{e(q["intro"])}</p>
-<p class="muted">Lines with swearing are partly hidden and listed last.</p>
 </div>
-{tool(q["state"], q["char"], live=False, label=q["label"], place=q["slug"])}
+{tool(q["state"], q["char"], live=True, label=q["label"], place=q["slug"])}
 </div></section>
 <section class="block"><div class="narrow">
-<h2>All {n} {e(q["label"].lower())} lines</h2>
-{quote_list(lines)}
+<h2>A few {e(q["label"].lower())} lines</h2>
+{quote_list(qs[:6])}
+<p class="muted" style="margin-top:14px">The app has {n} lines for this weather and picks one every time you check. Type your city in the tool above to see yours.</p>
 </div></section>
 <section class="block"><div class="narrow prose">
 <h2>How to use them</h2>
@@ -345,7 +352,7 @@ def quote_page(q):
 <section class="block"><div class="narrow"><h2>Questions</h2>{faq_html(faq)}</div></section>
 <section class="block"><div class="shell"><h2>More funny weather quotes</h2>{related(q["slug"])}</div></section>
 {cta_band(q["slug"])}'''
-    PAGES.append((q["slug"], layout(q["slug"], title + " | Whatever Weather", q["desc"] % n, body, crumbs, [faq_schema(faq)],
+    PAGES.append((q["slug"], layout(q["slug"], title + " | Whatever Weather", q["desc"], body, crumbs, [faq_schema(faq)],
                                      og_img="/img/og/%s.jpg" % q["slug"])))
 
 for q in QUOTE_PAGES:
@@ -356,19 +363,19 @@ def hub():
     total = sum(len(P[k]) for k in WEATHER_KEYS if k != "unknown")
     secs = ""
     for q in QUOTE_PAGES:
-        top = (RAW_CLEAN[q["group"]] or P[q["group"]])[:4]
+        top = (RAW_CLEAN[q["group"]] or P[q["group"]])[:3]
         secs += f'<h3 style="margin-top:28px"><a href="/{q["slug"]}/">{e(q["label"])} quotes</a></h3>{quote_list(top)}'
-        secs += f'<p><a href="/{q["slug"]}/">All {len(P[q["group"]])} {e(q["label"].lower())} lines &rarr;</a></p>'
-    night = RAW_CLEAN["clear_night"][:4]
+        secs += f'<p><a href="/{q["slug"]}/">More {e(q["label"].lower())} lines &rarr;</a></p>'
+    night = RAW_CLEAN["clear_night"][:3]
     secs += '<h3 style="margin-top:28px">Clear night quotes</h3>' + quote_list(night)
     faq = [("What are some funny weather quotes?", "Short sarcastic lines like “%s” or “%s”. Every line on this page comes from the Whatever Weather app." % (e(RAW_CLEAN["clear_day"][0]), e(RAW_CLEAN["rain"][0]))),
-           ("Are these sarcastic weather quotes free to use?", "Yes. Copy them for captions, texts and posts. A link back to grumpyweather.com is appreciated, not required."),
+           ("Are these sarcastic weather quotes free to use?", "Yes, for captions, texts and posts. A link back to grumpyweather.com is appreciated, not required."),
            ("Is there an app that says these things?", "Yes. Whatever Weather for iPhone checks your weather and shows one of these lines with a grumpy character. It also works as a Home Screen widget.")]
     body = f'''<section class="hero"><div class="shell hero-grid">
 <div>
-<div class="eyebrow">{total} lines, sorted by weather</div>
+<div class="eyebrow">Sorted by weather</div>
 <h1>Funny weather quotes and sarcastic weather sayings</h1>
-<p class="lead">Every line here is written for the Whatever Weather app, where a grumpy character comments on your actual weather. Pick a weather type, copy a line, or turn one into a picture.</p>
+<p class="lead">Every line here is written for the Whatever Weather app, where a grumpy character comments on your actual weather. Pick a weather type, or type your city in the tool and share what it says.</p>
 </div>
 {tool("rain", "cat", live=False, label="Today, probably", place="funny-weather-quotes")}
 </div></section>
@@ -378,8 +385,8 @@ def hub():
 {cta_band("funny-weather-quotes")}'''
     crumbs = [("/", "Home"), ("/funny-weather-quotes/", "Funny weather quotes")]
     PAGES.append(("funny-weather-quotes", layout("funny-weather-quotes",
-        "Funny Weather Quotes: %d Sarcastic Weather Sayings | Whatever Weather" % total,
-        "%d funny, sarcastic weather quotes sorted by weather: rain, snow, heat, cold, wind, sun, clouds, storms and fog. Copy a line or make a free picture card." % total,
+        "Funny Weather Quotes and Sarcastic Weather Sayings | Whatever Weather",
+        "Funny, sarcastic weather quotes sorted by weather: rain, snow, heat, cold, wind, sun, clouds, storms and fog. Plus a free sarcastic forecast for your city.",
         body, crumbs, [faq_schema(faq)], og_img="/img/og/funny-weather-quotes.jpg")))
 hub()
 
@@ -388,14 +395,14 @@ def captions():
     short = {}
     for q in QUOTE_PAGES:
         c = [x for x in RAW_CLEAN[q["group"]] if len(x) <= 42]
-        short[q["label"]] = (c[::-1] or RAW_CLEAN[q["group"]])[:6]
+        short[q["label"]] = (c[::-1] or RAW_CLEAN[q["group"]])[:3]
     secs = "".join('<h2 style="margin-top:36px">%s captions</h2>%s' % (e(k), quote_list(v)) for k, v in short.items())
     n = sum(len(v) for v in short.values())
     faq = [("What is a good caption for a weather post?", "Keep it short and a bit rude. “%s” works for most sunny photos, “%s” for rain." % (e(short["Sunny day"][0]), e(short["Rainy day"][0]))),
-           ("Are these captions free?", "Yes. Copy any of them."),
+           ("Are these captions free?", "Yes. Use any of them."),
            ("Can I get a picture to go with the caption?", "Yes. Use Save card in the tool on this page. It makes a 1080 by 1350 image, the Instagram portrait size.")]
     body = f'''<section class="hero"><div class="shell hero-grid">
-<div><div class="eyebrow">{n} short captions</div>
+<div><div class="eyebrow">Short and sarcastic</div>
 <h1>Funny weather captions for Instagram</h1>
 <p class="lead">Short, sarcastic captions for rain, snow, sun, heat, cold, wind, clouds, storms and fog. All under 43 characters, so they fit a story without covering the photo.</p></div>
 {tool("clear_day", "devil", label="Caption mood", place="captions")}
@@ -406,8 +413,8 @@ def captions():
 {cta_band("captions")}'''
     crumbs = [("/", "Home"), ("/weather-captions-for-instagram/", "Weather captions")]
     PAGES.append(("weather-captions-for-instagram", layout("weather-captions-for-instagram",
-        "Funny Weather Captions for Instagram: %d Short Sarcastic Captions | Whatever Weather" % n,
-        "%d short, funny weather captions for Instagram: rain, snow, sunny, hot, cold, windy, cloudy, stormy and foggy days. Copy one or make a picture card." % n,
+        "Funny Weather Captions for Instagram: Short and Sarcastic | Whatever Weather",
+        "Short, funny weather captions for Instagram: rain, snow, sunny, hot, cold, windy, cloudy, stormy and foggy days. Pick one or make a picture card.",
         body, crumbs, [faq_schema(faq)], og_img="/img/og/weather-captions-for-instagram.jpg")))
 captions()
 
@@ -417,7 +424,7 @@ def things():
              ("About bad weather in general", "storm"), ("About a nice day (if you must)", "clear_day")]
     secs = ""
     for t, g in parts:
-        secs += "<h2 style=\"margin-top:36px\">%s</h2>%s" % (e(t), quote_list(RAW_CLEAN[g][-5:]))
+        secs += "<h2 style=\"margin-top:36px\">%s</h2>%s" % (e(t), quote_list(RAW_CLEAN[g][-3:]))
     faq = [("What is a funny thing to say about the weather?", "“%s” is safe for small talk. “%s” is for people who know you." % (e(RAW_CLEAN["clouds"][-1]), e(RAW_CLEAN["rain"][-1]))),
            ("What do you say when someone says it is a lovely day?", "“%s”" % e(RAW_CLEAN["clear_day"][-2])),
            ("Where are these from?", "They are lines from the Whatever Weather iPhone app.")]
@@ -434,7 +441,7 @@ def things():
     crumbs = [("/", "Home"), ("/funny-things-to-say-about-the-weather/", "Funny things to say about the weather")]
     PAGES.append(("funny-things-to-say-about-the-weather", layout("funny-things-to-say-about-the-weather",
         "Funny Things to Say About the Weather (Hot, Cold, Rain) | Whatever Weather",
-        "Funny things to say about the weather: replies for hot days, cold days, rain and bad weather. Copy a line or make a picture card for free.",
+        "Funny things to say about the weather: replies for hot days, cold days, rain and bad weather. Pick a line or make a picture card for free.",
         body, crumbs, [faq_schema(faq)], og_img="/img/og/funny-things-to-say-about-the-weather.jpg")))
 things()
 
@@ -529,22 +536,22 @@ characters()
 
 def grumpy_cat():
     poses = ["clear_day", "rain", "heavy_rain", "snow", "heavy_snow", "thunderstorm", "extreme_heat", "mist_fog", "strong_wind", "clear_night", "overcast", "tornado"]
-    gallery = "".join(f'<div class="card" style="text-align:center;padding:12px"><img src="{img("cat", s)}" alt="Grumpy cat in {s.replace("_", " ")}" width="160" height="146" loading="lazy"><p class="muted" style="font-size:13px">{s.replace("_", " ").capitalize()}</p></div>' for s in poses)
-    faq = [("Is there a grumpy cat weather app?", "Yes. Whatever Weather for iPhone has Tommy the Cat, a grumpy cat who reacts to your real weather with a sarcastic line. He also works on the Home Screen widget."),
+    gallery = "".join(f'<div class="card" style="text-align:center;padding:12px"><img src="{img("cat", s)}" alt="Tommy the Cat in {s.replace("_", " ")}" width="160" height="146" loading="lazy"><p class="muted" style="font-size:13px">{s.replace("_", " ").capitalize()}</p></div>' for s in poses)
+    faq = [("Is there a weather app with a grumpy cat?", "Yes. Whatever Weather for iPhone has Tommy the Cat, a grumpy cat who reacts to your real weather with a sarcastic line. He also works on the Home Screen widget."),
            ("Is Tommy free?", "The app is free with the original style. Tommy is an optional one-time purchase. You can try him free on this page."),
-           ("Is this the Grumpy Cat from the internet?", "No. Tommy is an original character drawn for Whatever Weather.")]
+           ("Is Tommy related to the internet famous cat?", "No. Tommy is an original character drawn for Whatever Weather. He is not affiliated with any other cat brand.")]
     body = f'''<section class="hero"><div class="shell hero-grid">
 <div><div class="eyebrow">Tommy the Cat</div>
-<h1>Grumpy cat weather: a cat who hates every forecast</h1>
+<h1>Tommy, the grumpy weather cat who hates every forecast</h1>
 <p class="lead">Tommy is the grumpy cat in Whatever Weather. Sun, rain, snow, fog. He has a pose for each one and a complaint for all of them. Check your weather with him below.</p></div>
 {tool("rain", "cat", live=True, place="grumpy-cat")}
 </div></section>
 <section class="block"><div class="shell"><h2>Tommy in every kind of weather</h2><div class="grid-4">{gallery}</div></div></section>
 <section class="block"><div class="narrow"><h2>Questions</h2>{faq_html(faq)}</div></section>
 {cta_band("grumpy-cat", "Tommy on your Home Screen, complaining about the weather every morning.")}'''
-    crumbs = [("/", "Home"), ("/characters/", "Characters"), ("/grumpy-cat-weather/", "Grumpy cat weather")]
-    PAGES.append(("grumpy-cat-weather", layout("grumpy-cat-weather", "Grumpy Cat Weather App: Tommy Hates Your Forecast | Whatever Weather",
-        "A grumpy cat weather app for iPhone. Tommy the Cat reacts to your real weather with a sarcastic line, in the app and on a Home Screen widget. Try it free here.",
+    crumbs = [("/", "Home"), ("/characters/", "Characters"), ("/grumpy-cat-weather/", "Tommy the Cat")]
+    PAGES.append(("grumpy-cat-weather", layout("grumpy-cat-weather", "Tommy the Grumpy Weather Cat Hates Your Forecast | Whatever Weather",
+        "A grumpy weather cat for your iPhone. Tommy the Cat reacts to your real weather with a sarcastic line, in the app and on a Home Screen widget. Try it free here.",
         body, crumbs, [faq_schema(faq)], og_img="/img/og/grumpy-cat-weather.jpg")))
 grumpy_cat()
 
@@ -580,38 +587,66 @@ def widget():
         body, crumbs, [faq_schema(faq)], og_img="/img/og/funny-weather-widget.jpg")))
 widget()
 
-# ---------------------------------------------------------------- carrot alternative
-def carrot():
-    faq = [("What is a good CARROT Weather alternative?", "If you like the sarcasm but not the subscription, Whatever Weather is a free iPhone app with sarcastic lines, characters and Home Screen widgets. Characters are optional one-time purchases."),
-           ("Does Whatever Weather have a subscription?", "No. The app is free. Character packs are one-time in-app purchases."),
-           ("Is Whatever Weather as detailed as CARROT?", "No. CARROT has far more weather data, alerts, radar and settings. Whatever Weather is deliberately simple: current weather, three days, one grumpy line.")]
-    body = f'''<section class="hero"><div class="shell">
-<div class="eyebrow">Honest comparison</div>
-<h1>A CARROT Weather alternative without a subscription</h1>
-<p class="lead">CARROT Weather is the best known sarcastic weather app, and it is a great app. If you mostly want the attitude and a widget, and not another subscription, here is how Whatever Weather compares.</p>
+# ---------------------------------------------------------------- funny weather apps roundup
+# Facts about other apps come only from their US App Store listings (iTunes lookup API, 13 Dec 2026).
+APPS = [
+    (None, "Whatever Weather", "Our app",
+     "Four grumpy characters (Tommy, Danny, Rexxy and Grimmy) react to your real weather with a sarcastic line. Current weather, three days and small, medium and large Home Screen widgets. Free, no account, no ads. Characters are optional one-time purchases.",
+     "A quick laugh and a moody widget."),
+    ("961390574", "CARROT Weather: Alerts & Radar", "Grailr LLC",
+     "A detailed weather app with a sarcastic weather robot. The listing describes five personalities, from \u201cprofessional\u201d to the profanity heavy \u201coverkill\u201d. Extra data sources, notifications and widgets come with its auto-renewing subscriptions.",
+     "People who want deep weather data with their jokes."),
+    ("1031653653", "What The Forecast?!!", "Affiliated Apps, LLC",
+     "Rude phrases about the current weather. The listing mentions more than 12,600 of them and switchable profanity settings.",
+     "Variety. You will not see the same line for a long time."),
+    ("1499583238", "Funny Weather: Rude Forecasts", "epsilon ventures LLC",
+     "Your weather plus a joke. According to the listing, the jokes and colours change with temperature and rain, and range from funny to offensive.",
+     "A simple joke with the forecast."),
+    ("1105703567", "Grumpy Cat's Funny Weather", "Weather Creative Inc.",
+     "Weather with a famous grumpy cat. The listing includes hourly and 7 day forecasts, animated radar and sharing, with a subscription to unlock all features and remove ads.",
+     "Fans of that particular cat."),
+    ("1531063436", "(Not Boring) Weather", "Not Boring Software LLC",
+     "Not sarcastic, but far from boring: a playful design inspired by 3D video games. The listing names AccuWeather, Foreca, Apple Weather and the National Weather Service as data sources.",
+     "People who want weather to look fun."),
+    ("6762048479", "The Frog: Funny Weather", "Filippo Boatto",
+     "A cheerful frog that delivers the forecast with a smile. The opposite of grumpy.",
+     "A mood boost instead of a roast."),
+    ("6809489669", "Weather Fables: Cute Widgets", "Cristian Critelli",
+     "Every morning a character tells your forecast as one hand-lettered line. The listing describes sixteen characters with their own personalities. Needs iOS 26.",
+     "A gentle, storybook mood."),
+    ("6752325638", "Sh-tstorm", "Wilf Horsfall",
+     "A free weather app with an openly abusive tone. The listing says an optional paid version adds widgets, rain alerts and high resolution radar.",
+     "Maximum rudeness."),
+]
+def apps_page():
+    cards = ""
+    for i, (aid, name, by, what, best) in enumerate(APPS):
+        link = store_url("apps-list") if aid is None else "https://apps.apple.com/us/app/id%s" % aid
+        tag = '<span class="eyebrow" style="margin:0 0 6px">Our app</span>' if aid is None else ""
+        cards += (f'<div class="card" style="margin-bottom:14px">{tag}<h3>{i + 1}. {e(name)}</h3>'
+                  (f'<p class="muted" style="font-size:13px">by {e(by)}</p>' if aid else '') + f'<p>{e(what)}</p>'
+                  f'<p><strong>Best for:</strong> {e(best)}</p>'
+                  f'<p><a href="{link}" target="_blank" rel="noopener"{" data-place=\"apps-list\"" if aid is None else ""}>View on the App Store &rarr;</a></p></div>')
+    faq = [("What is the funniest weather app?", "It depends on your humour. For rude one liners try What The Forecast?!! or Sh-tstorm, for detail with jokes CARROT Weather, for grumpy characters and a widget Whatever Weather."),
+           ("Are there free funny weather apps?", "Every app on this list is a free download. Most offer optional paid extras."),
+           ("Is there a funny weather app without a subscription?", "Yes. Whatever Weather has no subscription: the app and widgets are free and characters are one-time purchases.")]
+    body = f'''<section class="hero"><div class="shell hero-grid">
+<div><div class="eyebrow">Updated December 2026</div>
+<h1>The best funny weather apps for iPhone</h1>
+<p class="lead">Weather apps that make you laugh, roll your eyes or at least feel something. Sarcastic, rude, cute and plain weird.</p>
+<p class="muted">We make Whatever Weather, so it comes first. Everything about the other apps comes from their App Store listings, checked on 13 December 2026. Features and prices change, so check the App Store before you download.</p></div>
+{tool("rain", "cat", live=True, place="apps-tool")}
 </div></section>
-<section class="block"><div class="narrow">
-<table class="compare"><thead><tr><th></th><th>Whatever Weather</th><th>CARROT Weather</th></tr></thead><tbody>
-<tr><td>Download</td><td>Free</td><td>Free</td></tr>
-<tr><td>Paid model</td><td>Optional one-time character packs</td><td>Auto-renewing subscriptions (Premium, Premium Ultra)</td></tr>
-<tr><td>Home Screen widgets</td><td>Small, medium, large, free</td><td>Listed as a Premium feature</td></tr>
-<tr><td>Personality</td><td>Four grumpy characters plus a classic style</td><td>CARROT, a sarcastic robot, with adjustable personality</td></tr>
-<tr><td>Weather detail</td><td>Current weather and three days</td><td>Much more: multiple data sources, alerts, radar, maps</td></tr>
-<tr><td>Account</td><td>None</td><td>Not required to start</td></tr>
-</tbody></table>
-<p class="muted" style="margin-top:12px">CARROT details are from its App Store listing, checked on 13 December 2026. Prices and features can change, so check the App Store before you decide.</p>
-<h2 style="margin-top:36px">Who should pick which</h2>
-<p><strong>Pick CARROT</strong> if you want radar, alerts, multiple forecast sources and deep customisation, and you are happy to pay a subscription for it.</p>
-<p><strong>Pick Whatever Weather</strong> if you want a quick look, a laugh and a widget, without a subscription.</p>
-</div></section>
-<section class="block"><div class="shell hero-grid"><div><h2>Try Whatever Weather in your browser</h2><p class="muted">Same weather source and lines as the app. No install.</p></div>{tool("rain", "cat", live=True, place="carrot-tool")}</div></section>
+<section class="block"><div class="narrow">{cards}</div></section>
 <section class="block"><div class="narrow"><h2>Questions</h2>{faq_html(faq)}</div></section>
-{cta_band("carrot")}'''
-    crumbs = [("/", "Home"), ("/carrot-weather-alternative/", "CARROT Weather alternative")]
-    PAGES.append(("carrot-weather-alternative", layout("carrot-weather-alternative", "CARROT Weather Alternative Without a Subscription | Whatever Weather",
-        "Looking for a CARROT Weather alternative? Whatever Weather is a free sarcastic weather app for iPhone with widgets and grumpy characters, and no subscription.",
-        body, crumbs, [faq_schema(faq)], og_img="/img/og/carrot-weather-alternative.jpg")))
-carrot()
+{cta_band("apps")}'''
+    item_list = {"@context": "https://schema.org", "@type": "ItemList", "name": "Funny weather apps for iPhone",
+                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": a[1]} for i, a in enumerate(APPS)]}
+    crumbs = [("/", "Home"), ("/best-funny-weather-apps/", "Best funny weather apps")]
+    PAGES.append(("best-funny-weather-apps", layout("best-funny-weather-apps", "Best Funny Weather Apps for iPhone (2026): 9 Picks | Whatever Weather",
+        "The best funny weather apps for iPhone in 2026: sarcastic, rude, cute and weird weather apps, with what each one does and who it is for.",
+        body, crumbs, [faq_schema(faq), item_list], og_img="/img/og/best-funny-weather-apps.jpg")))
+apps_page()
 
 # ---------------------------------------------------------------- home
 def home():
@@ -635,7 +670,7 @@ def home():
 <div class="card"><h3>3. It sits on your Home Screen</h3><p class="muted">Small, medium and large widgets. <a href="/funny-weather-widget/">See the widget</a>.</p></div>
 </div></div></section>
 <section class="block"><div class="shell"><h2>Pick who complains</h2><div class="grid-4">{char_cards}</div></div></section>
-<section class="block"><div class="shell"><h2>Steal the lines</h2><p class="muted">Every line from the app, sorted by weather. Free to copy.</p>{related("")}</div></section>
+<section class="block"><div class="shell"><h2>What it says about your weather</h2><p class="muted">Rain, snow, heat or fog. Each kind of weather has its own lines.</p>{related("")}</div></section>
 <section class="block"><div class="narrow"><h2>Questions</h2>{faq_html(faq)}</div></section>
 {cta_band("home")}'''
     app_schema = {"@context": "https://schema.org", "@type": "MobileApplication", "name": "Whatever Weather",
@@ -658,6 +693,15 @@ for slug, doc in PAGES:
     visible = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", doc, flags=re.S)
     for m in BAD.finditer(visible):
         problems.append((slug, visible[max(0, m.start() - 40):m.end() + 40].strip()))
+
+# old URLs that moved: noindex + canonical + instant redirect
+REDIRECTS = {"carrot-weather-alternative": "/best-funny-weather-apps/"}
+for old, new in REDIRECTS.items():
+    os.makedirs(os.path.join(ROOT, old), exist_ok=True)
+    with open(os.path.join(ROOT, old, "index.html"), "w", encoding="utf-8") as f:
+        f.write('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Moved</title>'
+                '<meta name="robots" content="noindex,follow"><link rel="canonical" href="%s%s">'
+                '<meta http-equiv="refresh" content="0; url=%s"></head><body><a href="%s">This page moved.</a></body></html>' % (SITE, new, new, new))
 
 urls = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (SITE + ("/%s/" % s if s else "/"), TODAY) for s, _ in PAGES)
 with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:

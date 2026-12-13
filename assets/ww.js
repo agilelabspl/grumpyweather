@@ -27,8 +27,8 @@
     clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 1600);
   }
 
-  function copy(text) {
-    var done = function () { toast('Copied. Go ruin someone’s day.'); };
+  function copyLink(text) {
+    var done = function () { toast('Link copied. Send it to someone who deserves it.'); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
   }
 
@@ -105,6 +105,7 @@
       var w = (now.weather && now.weather[0]) || {};
       var out = {
         place: now.name + (now.sys && now.sys.country ? ', ' + now.sys.country : ''),
+        city: now.name + (now.sys && now.sys.country ? ',' + now.sys.country : ''),
         tempC: now.main.temp,
         state: normalize(w.id, w.icon, now.main.temp),
         days: []
@@ -209,7 +210,14 @@
       chars.appendChild(b);
     });
     this.q('[data-act="again"]').onclick = function () { self.render(true); track('ww_another_line', { state: self.st.state }); };
-    this.q('[data-act="copy"]').onclick = function () { copy(self.st.phrase); track('ww_copy', { where: 'tool' }); };
+    this.q('[data-act="share"]').onclick = function () { self.share(); };
+    Array.prototype.forEach.call(el.querySelectorAll('.share-menu [data-net]'), function (a) {
+      a.addEventListener('click', function () {
+        var net = a.getAttribute('data-net');
+        track('ww_share', { method: net, state: self.st.state });
+        if (net === 'link') { copyLink(self.shareUrl()); self.q('.share-menu').hidden = true; }
+      });
+    });
     this.q('[data-act="card"]').onclick = function () { saveCard(self.st); };
     var form = this.q('.tool-form');
     if (form) {
@@ -223,6 +231,40 @@
     if (city && form) { form.city.value = city; this.lookup(city); }
   }
   Tool.prototype.msg = function (t) { this.q('.tool-msg').textContent = t || ''; };
+  Tool.prototype.shareUrl = function () {
+    var u = 'https://grumpyweather.com/sarcastic-weather-forecast/';
+    if (this.st.city) u += '?city=' + encodeURIComponent(this.st.city);
+    return u;
+  };
+  Tool.prototype.shareText = function () {
+    var where = this.st.place ? 'The weather in ' + this.st.place + ' says: ' : 'The weather says: ';
+    return where + '“' + this.st.phrase + '”';
+  };
+  Tool.prototype.share = function () {
+    var self = this, url = this.shareUrl(), text = this.shareText();
+    if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+      track('ww_share', { method: 'native', state: this.st.state });
+      var ready = document.fonts && document.fonts.load ? document.fonts.load('92px "Bebas Neue"') : Promise.resolve();
+      ready.then(function () { return makeCard(self.st); }).then(function (blob) {
+        var data = { title: 'Whatever Weather', text: text + ' ' + url, url: url };
+        if (blob) {
+          var file = new File([blob], 'whatever-weather.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) data = { files: [file], text: text + ' ' + url };
+        }
+        return navigator.share(data);
+      }).catch(function () {});
+      return;
+    }
+    var menu = this.q('.share-menu'), enc = encodeURIComponent;
+    var links = {
+      whatsapp: 'https://wa.me/?text=' + enc(text + ' ' + url),
+      x: 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url),
+      facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url),
+      email: 'mailto:?subject=' + enc('Your weather has an attitude') + '&body=' + enc(text + '\n\n' + url)
+    };
+    Array.prototype.forEach.call(menu.querySelectorAll('a[data-net]'), function (a) { a.href = links[a.getAttribute('data-net')]; });
+    menu.hidden = !menu.hidden;
+  };
   Tool.prototype.render = function (newPhrase) {
     var st = this.st, q = this.q;
     if (newPhrase) st.phrase = pick(D.phrases[group(st.state)], st.phrase);
@@ -241,7 +283,7 @@
     });
   };
   Tool.prototype.show = function (w) {
-    this.st.place = w.place; this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = w.days;
+    this.st.place = w.place; this.st.city = w.city; this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = w.days;
     this.render(true); this.msg('');
   };
   Tool.prototype.fail = function (kind) {
@@ -272,10 +314,6 @@
 
   document.querySelectorAll('.tool').forEach(function (el) { new Tool(el); });
 
-  // copy buttons in quote lists
-  document.querySelectorAll('.quotes button').forEach(function (b) {
-    b.onclick = function () { copy(b.parentNode.querySelector('.q').textContent); track('ww_copy', { where: 'list' }); };
-  });
   // app store clicks
   document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function (a) {
     a.addEventListener('click', function () { track('ww_appstore_click', { page: location.pathname, place: a.getAttribute('data-place') || '' }); });

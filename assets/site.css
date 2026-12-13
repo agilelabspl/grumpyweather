@@ -152,3 +152,10 @@ footer a:hover { color: #fff; }
 .prose li { margin-bottom: 6px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--sun); color: var(--night); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
 .toast.show { opacity: 1; }
+img { height: auto; }
+.tool-art { height: 200px; }
+.tool-day img { height: 50px; }
+.share-menu { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.share-menu[hidden] { display: none; }
+.share-menu a, .share-menu button { background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); color: #fff; border-radius: 999px; padding: 7px 13px; font: 600 13px var(--body); text-decoration: none; cursor: pointer; }
+.share-menu a:hover, .share-menu button:hover { border-color: var(--sun); color: var(--sun); }
