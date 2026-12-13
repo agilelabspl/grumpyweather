@@ -95,14 +95,14 @@ def badge(place, h=52):
             '<img src="/img/download-on-the-app-store.png" alt="Download Whatever Weather on the App Store" '
             'height="%d" width="%d"></a>' % (store_url(place), place, h, int(h * 3)))
 
-def tool(state, char="cat", live=False, label="", place="tool"):
+def tool(state, char="cat", live=False, label="", place="tool", mode="now"):
     first = (RAW_CLEAN.get(group_of(state)) or P[group_of(state)])[0]
     form = ""
     if live:
         form = ('<form class="tool-form" autocomplete="off"><input name="city" type="search" '
                 'placeholder="Type a city, e.g. London" aria-label="City"><button class="btn btn-sun" type="submit">Check</button></form>'
                 '<button type="button" class="btn btn-ghost" data-act="geo" style="width:100%;margin-bottom:12px">Use my location</button>')
-    return f'''<div class="tool" data-state="{state}" data-char="{char}" data-label="{e(label)}">
+    return f'''<div class="tool" data-state="{state}" data-char="{char}" data-label="{e(label)}" data-mode="{mode}">
   {form}
   <div class="tool-top"><span class="tool-place">{e(label)}</span><span class="tool-temp" title="Tap to switch C/F"></span></div>
   <img class="tool-art" src="{img(char, state)}" alt="Whatever Weather character reacting to the weather" width="220" height="200">
@@ -488,9 +488,9 @@ def forecast():
     body = f'''<section class="hero"><div class="shell hero-grid">
 <div><div class="eyebrow">Free, live, rude</div>
 <h1>Sarcastic weather forecast for your city</h1>
-<p class="lead">Type a city or use your location. You get the real current weather and a grumpy character who is not impressed by any of it.</p>
-<p class="muted">Tap the temperature to switch between Celsius and Fahrenheit.</p></div>
-{tool("overcast", "cat", live=True, label="", place="forecast")}
+<p class="lead">Type a city or use your location. You get the next three days and a grumpy character who is already not impressed by them.</p>
+<p class="muted">Tap a temperature to switch between Celsius and Fahrenheit.</p></div>
+{tool("overcast", "cat", live=True, label="", place="forecast", mode="forecast")}
 </div></section>
 <section class="block"><div class="narrow"><h2>What the forecast says for each kind of weather</h2>
 <table class="compare"><thead><tr><th>Weather</th><th>Lines</th><th>Example</th></tr></thead><tbody>{rows}</tbody></table></div></section>

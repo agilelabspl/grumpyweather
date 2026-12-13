@@ -146,7 +146,7 @@
         }
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
         ctx.font = '600 40px Inter, sans-serif';
-        if (st.place) ctx.fillText(st.place + '  ' + fmtTemp(st.tempC), W / 2, 100);
+        if (st.place) ctx.fillText(st.place + (st.tempC == null ? (st.days.length ? '  \u00b7  tomorrow' : '') : '  ' + fmtTemp(st.tempC)), W / 2, 100);
         ctx.font = '92px "Bebas Neue", Impact, sans-serif';
         var lines = wrap(ctx, st.phrase.toUpperCase(), W - 140), y = 860;
         lines.slice(0, 4).forEach(function (l) { ctx.fillText(l, W / 2, y); y += 96; });
@@ -200,6 +200,7 @@
       if (geo) geo.onclick = function () { self.locate(); };
     }
     this.q('.tool-temp').onclick = function () { useF = !useF; self.render(false); };
+    this.q('.tool-days').onclick = function () { useF = !useF; self.render(false); };
     this.render(false);
     var city = new URLSearchParams(location.search).get('city');
     if (city && form) { form.city.value = city; this.lookup(city); }
@@ -275,7 +276,7 @@
     var sm = q('.share-menu'); if (sm) sm.hidden = true;
     var days = q('.tool-days');
     days.innerHTML = st.days.map(function (d) {
-      return '<div class="tool-day"><div>' + d.label + '</div><img alt="" src="' + art(st.char, d.state) + '"><div>' +
+      return '<div class="tool-day" title="Tap to switch C/F"><div>' + d.label + '</div><img alt="" src="' + art(st.char, d.state) + '"><div>' +
         fmtTemp(d.hi) + ' / ' + fmtTemp(d.lo) + '</div></div>';
     }).join('');
     Array.prototype.forEach.call(q('.tool-chars').children, function (b) {
@@ -283,10 +284,18 @@
     });
   };
   Tool.prototype.show = function (w) {
-    this.st.place = w.place; this.st.city = w.city; this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = []; // site shows current weather only
+    this.st.place = w.place; this.st.city = w.city;
+    if (this.el.getAttribute('data-mode') === 'forecast' && w.days.length) {
+      // Forecast page: only the three day view, the line is about tomorrow
+      this.st.days = w.days; this.st.state = w.days[0].state; this.st.tempC = null;
+      this.el.classList.add('is-forecast');
+    } else {
+      this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = [];
+    }
     this.render(true); this.msg('');
   };
   Tool.prototype.fail = function (kind) {
+    this.el.classList.remove('is-forecast');
     var errs = D.errors[kind] || D.errors.unexpected;
     this.st.phrase = pick(errs); this.st.state = 'unknown'; this.st.days = []; this.st.tempC = null; this.st.place = '';
     this.render(false);
