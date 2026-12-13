@@ -204,6 +204,7 @@
     this.render(false);
     var city = new URLSearchParams(location.search).get('city');
     if (city && form) { form.city.value = city; this.lookup(city); }
+    else if (el.getAttribute('data-mode') === 'forecast') this.auto();
   }
   Tool.prototype.msg = function (t) { this.q('.tool-msg').textContent = t || ''; };
   Tool.prototype.shareUrl = function () {
@@ -275,7 +276,8 @@
     this.prep();
     var sm = q('.share-menu'); if (sm) sm.hidden = true;
     var days = q('.tool-days');
-    days.innerHTML = st.days.map(function (d) {
+    var keepSkeleton = !st.days.length && this.el.getAttribute('data-mode') === 'forecast' && !this.failed;
+    if (!keepSkeleton) days.innerHTML = st.days.map(function (d) {
       return '<div class="tool-day" title="Tap to switch C/F"><div>' + d.label + '</div><img alt="" src="' + art(st.char, d.state) + '"><div>' +
         fmtTemp(d.hi) + ' / ' + fmtTemp(d.lo) + '</div></div>';
     }).join('');
@@ -288,14 +290,14 @@
     if (this.el.getAttribute('data-mode') === 'forecast' && w.days.length) {
       // Forecast page: only the three day view, the line is about tomorrow
       this.st.days = w.days; this.st.state = w.days[0].state; this.st.tempC = null;
-      this.el.classList.add('is-forecast');
+      this.el.classList.add('is-forecast'); this.failed = false;
     } else {
       this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = [];
     }
     this.render(true); this.msg('');
   };
   Tool.prototype.fail = function (kind) {
-    this.el.classList.remove('is-forecast');
+    this.failed = true; this.el.classList.remove('is-forecast');
     var errs = D.errors[kind] || D.errors.unexpected;
     this.st.phrase = pick(errs); this.st.state = 'unknown'; this.st.days = []; this.st.tempC = null; this.st.place = '';
     this.render(false);
@@ -308,6 +310,11 @@
     fetchWeather('city=' + encodeURIComponent(city))
       .then(function (w) { self.show(w); })
       .catch(function (e) { self.fail(e.message === 'notfound' ? 'notfound' : 'network'); });
+  };
+  Tool.prototype.auto = function () {
+    var self = this;
+    this.msg('Checking the sky near you\u2026');
+    fetchWeather('auto=1').then(function (w) { self.show(w); }).catch(function () { self.fail('network'); });
   };
   Tool.prototype.locate = function () {
     var self = this;

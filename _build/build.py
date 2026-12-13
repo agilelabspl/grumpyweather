@@ -102,12 +102,15 @@ def tool(state, char="cat", live=False, label="", place="tool", mode="now"):
         form = ('<form class="tool-form" autocomplete="off"><input name="city" type="search" '
                 'placeholder="Type a city, e.g. London" aria-label="City"><button class="btn btn-sun" type="submit">Check</button></form>'
                 '<button type="button" class="btn btn-ghost" data-act="geo" style="width:100%;margin-bottom:12px">Use my location</button>')
-    return f'''<div class="tool" data-state="{state}" data-char="{char}" data-label="{e(label)}" data-mode="{mode}">
+    fc = mode == "forecast"
+    skeleton = "".join('<div class="tool-day"><div>&nbsp;</div><img alt="" src="%s"><div>&nbsp;</div></div>' % img(char, st)
+                       for st in ("overcast", "rain", "clear_day")) if fc else ""
+    return f'''<div class="tool{' is-forecast' if fc else ''}" data-state="{state}" data-char="{char}" data-label="{e(label)}" data-mode="{mode}">
   {form}
   <div class="tool-top"><span class="tool-place">{e(label)}</span><span class="tool-temp" title="Tap to switch C/F"></span></div>
   <img class="tool-art" src="{img(char, state)}" alt="Whatever Weather character reacting to the weather" width="220" height="200">
   <p class="tool-phrase">{e(first)}</p>
-  <div class="tool-days"></div>
+  <div class="tool-days">{skeleton}</div>
   <div class="tool-chars" aria-label="Pick a character"></div>
   <div class="tool-actions">
     <button type="button" class="btn btn-ghost" data-act="again">New line</button>
