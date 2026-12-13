@@ -197,8 +197,7 @@ def layout(slug, title, desc, body, crumbs=None, schema=None, og_img="/img/og/ho
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA}');</script>
+<script src="/assets/consent.js"></script>
 {ld}
 </head>
 <body>
@@ -214,7 +213,7 @@ def layout(slug, title, desc, body, crumbs=None, schema=None, og_img="/img/og/ho
 <div class="foot-grid">{foot}</div>
 <p>Whatever Weather (formerly Grumpy Weather) is a sarcastic weather app for iPhone. Weather data on this site comes from OpenWeather, the same source the app uses.</p>
 <p>Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc.</p>
-<p>&copy; 2026 Whatever Weather</p>
+<p>&copy; 2026 Whatever Weather &middot; <a href="#" data-consent-open>Cookie settings</a></p>
 </div></footer>
 <script src="/assets/ww-data.js" defer></script>
 <script src="/assets/ww.js" defer></script>
