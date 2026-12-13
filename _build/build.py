@@ -13,7 +13,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://grumpyweather.com"
 TODAY = datetime.date.today().isoformat()
 APP_ID = "6810740621"
-GA = "G-9MNL4FW7WY"
 ASSETS_TS = os.path.join(ROOT, "..", "..", "mobile", "src", "constants", "weather-assets.ts")
 
 # ---------------------------------------------------------------- data
@@ -514,7 +513,7 @@ CHARS = [
     ("cat", "Tommy the Cat", "Unimpressed. By everything.", "grumpy-cat-weather"),
     ("devil", "Danny the Devil", "It is finally his weather.", None),
     ("dog", "Rexxy the Dog", "Optimistic, somehow.", None),
-    ("death", "Grimmy the Death", "This heat is personal.", None),
+    ("death", "Grimmy the Reaper", "This heat is personal.", None),
 ]
 def characters():
     cards = ""
@@ -523,7 +522,7 @@ def characters():
                        for s in ["clear_day", "rain", "snow", "extreme_heat"])
         more = f'<p><a href="/{link}/">More about {e(name.split()[0])} &rarr;</a></p>' if link else ""
         cards += f'<div class="card"><div style="text-align:center">{imgs}</div><h3>{e(name)}</h3><p class="muted">{e(tag)}</p>{more}</div>'
-    faq = [("How many characters are there?", "Four: Tommy the Cat, Danny the Devil, Rexxy the Dog and Grimmy the Death. The app also has a free original pictogram style."),
+    faq = [("How many characters are there?", "Four: Tommy the Cat, Danny the Devil, Rexxy the Dog and Grimmy the Reaper. The app also has a free original pictogram style."),
            ("Do the characters cost money?", "Each character pack is an optional one-time in-app purchase. There is no subscription."),
            ("Do characters show on the widget?", "Yes. The character you pick shows in the app and on your Home Screen widget.")]
     body = f'''<section class="hero"><div class="shell">
@@ -537,7 +536,7 @@ def characters():
 {cta_band("characters")}'''
     crumbs = [("/", "Home"), ("/characters/", "Characters")]
     PAGES.append(("characters", layout("characters", "Grumpy Weather Characters: Tommy, Danny, Rexxy and Grimmy | Whatever Weather",
-        "Meet the grumpy weather characters of Whatever Weather: Tommy the Cat, Danny the Devil, Rexxy the Dog and Grimmy the Death. Each one reacts to your real weather.",
+        "Meet the grumpy weather characters of Whatever Weather: Tommy the Cat, Danny the Devil, Rexxy the Dog and Grimmy the Reaper. Each one reacts to your real weather.",
         body, crumbs, [faq_schema(faq)], og_img="/img/og/characters.jpg")))
 characters()
 

@@ -14,8 +14,9 @@
   ];
   var useF = /^en-(US|LR|MM)/i.test(navigator.language || '');
 
+  // Events go to PostHog via consent.js (only after Accept). Names drop the old ww_ prefix.
   function track(name, params) {
-    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    if (typeof window.wwCapture === 'function') window.wwCapture(name.replace(/^ww_/, ''), params || {});
   }
   window.wwTrack = track;
 

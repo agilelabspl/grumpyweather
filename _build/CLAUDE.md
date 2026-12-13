@@ -24,3 +24,9 @@ python3 _build/build.py
 ## Zasada SEO (wzór Mathalley, Adam Lyttle)
 Każda podstrona = jedna fraza + darmowe narzędzie osadzone na stronie + CTA do App Store.
 Katalog `_build` nie jest publikowany (GitHub Pages/Jekyll pomija katalogi z `_`).
+
+## Analityka
+PostHog (projekt WW, EU, 275090), ładowany przez `assets/consent.js` dopiero po kliknięciu Accept w banerze (baner dla wszystkich).
+Odróżnianie od apki: zdarzenia strony mają prefiks `web.grumpyweather.*` i właściwość `source = web.grumpyweather` (oraz `$lib = web`, `$host = grumpyweather.com`). Apka wysyła `gw_*` z `$lib = posthog-react-native`.
+Autocapture kliknięć włączone. GA4 usunięte 2026-12-13.
+
