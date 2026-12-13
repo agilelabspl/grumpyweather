@@ -175,22 +175,14 @@
       img.src = st.img;
     });
   }
-  function saveCard(st) {
-    track('ww_card_download', { state: st.state, character: st.char });
-    var ready = document.fonts && document.fonts.load ? document.fonts.load('92px "Bebas Neue"') : Promise.resolve();
-    ready.then(function () { return makeCard(st); }).then(function (blob) {
-      if (!blob) return;
-      var file = new File([blob], 'whatever-weather.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
-        navigator.share({ files: [file], text: 'grumpyweather.com' }).catch(function () {});
-        return;
-      }
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'whatever-weather.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      toast('Saved. Share it with someone who deserves it.');
-    });
+  function cardKey(st) { return [st.char, st.state, st.phrase, st.place, st.tempC].join('|'); }
+  function download(blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'whatever-weather.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Saved. Share it with someone who deserves it.');
   }
+  var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   // ---- tool widget ----
   function Tool(el) {
@@ -218,7 +210,7 @@
         if (net === 'link') { copyLink(self.shareUrl()); self.q('.share-menu').hidden = true; }
       });
     });
-    this.q('[data-act="card"]').onclick = function () { saveCard(self.st); };
+    this.q('[data-act="card"]').onclick = function () { self.saveCard(); };
     var form = this.q('.tool-form');
     if (form) {
       form.onsubmit = function (e) { e.preventDefault(); var v = form.city.value.trim(); if (v) self.lookup(v); };
@@ -240,22 +232,21 @@
     var where = this.st.place ? 'The weather in ' + this.st.place + ' says: ' : 'The weather says: ';
     return where + '“' + this.st.phrase + '”';
   };
-  Tool.prototype.share = function () {
-    var self = this, url = this.shareUrl(), text = this.shareText();
-    if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
-      track('ww_share', { method: 'native', state: this.st.state });
+  // Pre-render the card so Share and Save run inside the tap (Safari drops share() after async work).
+  Tool.prototype.prep = function () {
+    var self = this, key = cardKey(this.st);
+    if (this.cardKey === key && this.cardFile) return;
+    this.cardKey = key; this.cardFile = null;
+    clearTimeout(this._prep);
+    this._prep = setTimeout(function () {
       var ready = document.fonts && document.fonts.load ? document.fonts.load('92px "Bebas Neue"') : Promise.resolve();
-      ready.then(function () { return makeCard(self.st); }).then(function (blob) {
-        var data = { title: 'Whatever Weather', text: text + ' ' + url, url: url };
-        if (blob) {
-          var file = new File([blob], 'whatever-weather.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) data = { files: [file], text: text + ' ' + url };
-        }
-        return navigator.share(data);
-      }).catch(function () {});
-      return;
-    }
-    var menu = this.q('.share-menu'), enc = encodeURIComponent;
+      ready.catch(function () {}).then(function () { return makeCard(self.st); }).then(function (blob) {
+        if (blob && self.cardKey === key) self.cardFile = new File([blob], 'whatever-weather.png', { type: 'image/png' });
+      });
+    }, 150);
+  };
+  Tool.prototype.menu = function () {
+    var url = this.shareUrl(), text = this.shareText(), menu = this.q('.share-menu'), enc = encodeURIComponent;
     var links = {
       whatsapp: 'https://wa.me/?text=' + enc(text + ' ' + url),
       x: 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url),
@@ -263,7 +254,32 @@
       email: 'mailto:?subject=' + enc('Your weather has an attitude') + '&body=' + enc(text + '\n\n' + url)
     };
     Array.prototype.forEach.call(menu.querySelectorAll('a[data-net]'), function (a) { a.href = links[a.getAttribute('data-net')]; });
-    menu.hidden = !menu.hidden;
+    menu.hidden = false;
+  };
+  Tool.prototype.share = function () {
+    var self = this, url = this.shareUrl(), text = this.shareText();
+    if (mobile && navigator.share) {
+      var data = { title: 'Whatever Weather', text: text, url: url };
+      var f = this.cardKey === cardKey(this.st) ? this.cardFile : null;
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) data = { files: [f], text: text + ' ' + url };
+      track('ww_share', { method: 'native', state: this.st.state });
+      navigator.share(data).catch(function (err) { if (!err || err.name !== 'AbortError') self.menu(); });
+      return;
+    }
+    var m = this.q('.share-menu');
+    if (m.hidden) this.menu(); else m.hidden = true;
+  };
+  Tool.prototype.saveCard = function () {
+    var self = this, st = this.st;
+    track('ww_card_download', { state: st.state, character: st.char });
+    var f = this.cardKey === cardKey(st) ? this.cardFile : null;
+    if (f) {
+      if (mobile && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f] }).catch(function (err) { if (!err || err.name !== 'AbortError') download(f); });
+      } else download(f);
+      return;
+    }
+    makeCard(st).then(function (blob) { if (blob) download(blob); });
   };
   Tool.prototype.render = function (newPhrase) {
     var st = this.st, q = this.q;
@@ -273,6 +289,8 @@
     q('.tool-phrase').textContent = st.phrase;
     q('.tool-place').textContent = st.place || this.el.getAttribute('data-label') || '';
     q('.tool-temp').textContent = st.tempC == null ? '' : fmtTemp(st.tempC);
+    this.prep();
+    var sm = q('.share-menu'); if (sm) sm.hidden = true;
     var days = q('.tool-days');
     days.innerHTML = st.days.map(function (d) {
       return '<div class="tool-day"><div>' + d.label + '</div><img alt="" src="' + art(st.char, d.state) + '"><div>' +
