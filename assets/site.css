@@ -170,4 +170,4 @@ img { height: auto; }
 .tool.is-forecast .tool-day img { width: 110px; height: 100px; }
 .tool.is-forecast .tool-day div:last-child { font-family: var(--display); font-size: 26px; }
 .tool.is-forecast .tool-phrase { min-height: 0; }
-.tool.is-forecast .tool-phrase::before { content: 'Tomorrow: '; color: var(--sun); }
+.tool.is-forecast.has-data .tool-phrase::before { content: 'Tomorrow: '; color: var(--sun); }

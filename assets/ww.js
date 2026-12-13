@@ -204,7 +204,13 @@
     this.render(false);
     var city = new URLSearchParams(location.search).get('city');
     if (city && form) { form.city.value = city; this.lookup(city); }
-    else if (el.getAttribute('data-mode') === 'forecast') this.auto();
+    else if (el.getAttribute('data-mode') === 'forecast') {
+      // no city yet: sample three day view with real weekday names, no place, no temperatures
+      Array.prototype.forEach.call(el.querySelectorAll('.tool-day'), function (d, i) {
+        var t = new Date(Date.now() + (i + 1) * 86400000);
+        d.firstChild.textContent = t.toLocaleDateString('en-US', { weekday: 'short' });
+      });
+    }
   }
   Tool.prototype.msg = function (t) { this.q('.tool-msg').textContent = t || ''; };
   Tool.prototype.shareUrl = function () {
@@ -290,7 +296,7 @@
     if (this.el.getAttribute('data-mode') === 'forecast' && w.days.length) {
       // Forecast page: only the three day view, the line is about tomorrow
       this.st.days = w.days; this.st.state = w.days[0].state; this.st.tempC = null;
-      this.el.classList.add('is-forecast'); this.failed = false;
+      this.el.classList.add('is-forecast', 'has-data'); this.failed = false;
     } else {
       this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = [];
     }
