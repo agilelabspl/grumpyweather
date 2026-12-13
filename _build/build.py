@@ -488,7 +488,7 @@ def forecast():
     body = f'''<section class="hero"><div class="shell hero-grid">
 <div><div class="eyebrow">Free, live, rude</div>
 <h1>Sarcastic weather forecast for your city</h1>
-<p class="lead">Type a city or use your location. You get the real current weather, a three day outlook and a grumpy character who is not impressed by any of it.</p>
+<p class="lead">Type a city or use your location. You get the real current weather and a grumpy character who is not impressed by any of it.</p>
 <p class="muted">Tap the temperature to switch between Celsius and Fahrenheit.</p></div>
 {tool("overcast", "cat", live=True, label="", place="forecast")}
 </div></section>

@@ -283,7 +283,7 @@
     });
   };
   Tool.prototype.show = function (w) {
-    this.st.place = w.place; this.st.city = w.city; this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = w.days;
+    this.st.place = w.place; this.st.city = w.city; this.st.tempC = w.tempC; this.st.state = w.state; this.st.days = []; // site shows current weather only
     this.render(true); this.msg('');
   };
   Tool.prototype.fail = function (kind) {
