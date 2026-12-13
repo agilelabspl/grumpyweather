@@ -623,8 +623,8 @@ def apps_page():
     for i, (aid, name, by, what, best) in enumerate(APPS):
         link = store_url("apps-list") if aid is None else "https://apps.apple.com/us/app/id%s" % aid
         tag = '<span class="eyebrow" style="margin:0 0 6px">Our app</span>' if aid is None else ""
-        cards += (f'<div class="card" style="margin-bottom:14px">{tag}<h3>{i + 1}. {e(name)}</h3>'
-                  (f'<p class="muted" style="font-size:13px">by {e(by)}</p>' if aid else '') + f'<p>{e(what)}</p>'
+        cards += (f'<div class="card" style="margin-bottom:14px">{tag}<h3>{i + 1}. {e(name)}</h3>' +
+                  (f'<p class="muted" style="font-size:13px">by {e(by)}</p>' if aid else '') + f'<p>{e(what)}</p>' +
                   f'<p><strong>Best for:</strong> {e(best)}</p>'
                   f'<p><a href="{link}" target="_blank" rel="noopener"{" data-place=\"apps-list\"" if aid is None else ""}>View on the App Store &rarr;</a></p></div>')
     faq = [("What is the funniest weather app?", "It depends on your humour. For rude one liners try What The Forecast?!! or Sh-tstorm, for detail with jokes CARROT Weather, for grumpy characters and a widget Whatever Weather."),
