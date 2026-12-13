@@ -13,7 +13,9 @@ python3 _build/build.py
 ## Pliki
 - `_build/build.py`: treść i szablony wszystkich podstron, sitemap, `assets/ww-data.js`.
 - `_build/phrases.json`: frazy wyciągnięte z `mobile/src/domain/phrases.ts` (źródło prawdy: apka).
-- `_build/ow_key.txt`: klucz OpenWeather (gitignored; i tak trafia publicznie do `assets/ww-data.js`).
+- `_build/ow_key.txt`: klucz OpenWeather (gitignored). NIE trafia na stronę. Używany tylko do `wrangler secret put OW_KEY`.
+- Pogoda: Cloudflare Worker `grumpyweather-weather` (kod: `../weather-proxy/`, URL: https://grumpyweather-weather.agilelabs-pl.workers.dev/). Klucz to sekret Workera. Cache 10 min. CORS tylko grumpyweather.com.
+  Deploy: `cd ../weather-proxy && wrangler deploy`; zmiana klucza: `wrangler secret put OW_KEY < ../grumpyweather-main/_build/ow_key.txt`.
 - `assets/ww.js`: narzędzie „grumpy forecast” (port `weather-normalizer.ts` + mapa grafik z `weather-assets.ts`).
 - `assets/site.css`: style.
 - `img/w/`: grafiki postaci z `mobile/assets/weather` w WebP 400 px.

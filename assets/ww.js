@@ -5,7 +5,6 @@
 (function () {
   var D = window.WW_DATA;
   if (!D) return;
-  var OW = 'https://api.openweathermap.org';
   var CHARS = [
     { id: 'cat', name: 'Tommy' },
     { id: 'devil', name: 'Danny' },
@@ -91,51 +90,34 @@
   }
   function fmtTemp(c) { return Math.round(useF ? c * 9 / 5 + 32 : c) + '°'; }
 
-  // ---- OpenWeather ----
-  function getJSON(url) {
-    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
-  }
-  function weatherAt(lat, lon) {
-    var q = 'lat=' + lat + '&lon=' + lon + '&units=metric&appid=' + D.owKey;
-    return Promise.all([
-      getJSON(OW + '/data/2.5/weather?' + q),
-      getJSON(OW + '/data/2.5/forecast?' + q).catch(function () { return null; })
-    ]).then(function (res) {
-      var now = res[0], fc = res[1];
-      var w = (now.weather && now.weather[0]) || {};
-      var out = {
-        place: now.name + (now.sys && now.sys.country ? ', ' + now.sys.country : ''),
-        city: now.name + (now.sys && now.sys.country ? ',' + now.sys.country : ''),
-        tempC: now.main.temp,
-        state: normalize(w.id, w.icon, now.main.temp),
-        days: []
-      };
-      if (fc && fc.list) {
-        var tz = (fc.city && fc.city.timezone) || 0, byDay = {}, order = [];
-        var today = new Date((Date.now() / 1000 + tz) * 1000).toISOString().slice(0, 10);
-        fc.list.forEach(function (e) {
-          var local = new Date((e.dt + tz) * 1000), key = local.toISOString().slice(0, 10);
-          if (key === today) return;
-          if (!byDay[key]) { byDay[key] = { hi: -99, lo: 99, best: null, d: local }; order.push(key); }
-          var b = byDay[key];
-          b.hi = Math.max(b.hi, e.main.temp_max); b.lo = Math.min(b.lo, e.main.temp_min);
-          var h = local.getUTCHours();
-          if (!b.best || Math.abs(h - 13) < Math.abs(b.bestH - 13)) { b.best = e; b.bestH = h; }
-        });
-        out.days = order.slice(0, 3).map(function (k) {
-          var b = byDay[k], bw = b.best.weather[0];
-          return {
-            label: b.d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }),
-            hi: b.hi, lo: b.lo, state: normalize(bw.id, bw.icon.replace('n', 'd'), b.best.main.temp)
-          };
-        });
-      }
+  // ---- weather (via our proxy; the OpenWeather key never reaches the browser) ----
+  function fetchWeather(params) {
+    return fetch(D.api + '?' + params).then(function (r) {
+      if (r.status === 404) throw new Error('notfound');
+      if (!r.ok) throw new Error('network');
+      return r.json();
+    }).then(function (res) {
+      var w = res.now, out = { place: res.place, city: res.city, tempC: w.temp, state: normalize(w.id, w.icon, w.temp), days: [] };
+      var tz = res.timezone || 0, byDay = {}, order = [];
+      var today = new Date((Date.now() / 1000 + tz) * 1000).toISOString().slice(0, 10);
+      (res.list || []).forEach(function (e) {
+        var local = new Date((e.dt + tz) * 1000), key = local.toISOString().slice(0, 10);
+        if (key === today) return;
+        if (!byDay[key]) { byDay[key] = { hi: -99, lo: 99, best: null, d: local }; order.push(key); }
+        var b = byDay[key];
+        b.hi = Math.max(b.hi, e.max); b.lo = Math.min(b.lo, e.min);
+        var h = local.getUTCHours();
+        if (!b.best || Math.abs(h - 13) < Math.abs(b.bestH - 13)) { b.best = e; b.bestH = h; }
+      });
+      out.days = order.slice(0, 3).map(function (k) {
+        var b = byDay[k];
+        return {
+          label: b.d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }),
+          hi: b.hi, lo: b.lo, state: normalize(b.best.id, b.best.icon.replace('n', 'd'), b.best.temp)
+        };
+      });
       return out;
     });
-  }
-  function geocode(city) {
-    return getJSON(OW + '/geo/1.0/direct?limit=1&q=' + encodeURIComponent(city) + '&appid=' + D.owKey)
-      .then(function (r) { if (!r.length) throw new Error('notfound'); return r[0]; });
   }
 
   // ---- card image ----
@@ -314,7 +296,7 @@
     var self = this;
     this.msg('Asking the sky…');
     track('ww_tool_lookup', { method: 'city' });
-    geocode(city).then(function (p) { return weatherAt(p.lat, p.lon); })
+    fetchWeather('city=' + encodeURIComponent(city))
       .then(function (w) { self.show(w); })
       .catch(function (e) { self.fail(e.message === 'notfound' ? 'notfound' : 'network'); });
   };
@@ -324,7 +306,7 @@
     this.msg('Finding you. Unfortunately.');
     track('ww_tool_lookup', { method: 'geo' });
     navigator.geolocation.getCurrentPosition(function (pos) {
-      weatherAt(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3))
+      fetchWeather('lat=' + pos.coords.latitude.toFixed(3) + '&lon=' + pos.coords.longitude.toFixed(3))
         .then(function (w) { self.show(w); })
         .catch(function () { self.fail('network'); });
     }, function () { self.fail('location'); }, { timeout: 10000, maximumAge: 600000 });

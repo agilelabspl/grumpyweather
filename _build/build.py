@@ -3,7 +3,7 @@
 
 Run from repo root:  python3 _build/build.py
 Inputs:  _build/phrases.json (extract_phrases.py from the app's phrases.ts),
-         ../../mobile/src/constants/weather-assets.ts (art map), _build/ow_key.txt (OpenWeather key).
+         ../../mobile/src/constants/weather-assets.ts (art map), weather comes from the Cloudflare Worker in ../weather-proxy (key is a Worker secret).
 Outputs: index.html, <slug>/index.html, assets/ww-data.js, sitemap.xml.
 Rule for copy: no em/en dashes as separators in visible text.
 """
@@ -68,10 +68,10 @@ char_block = re.search(r"const CHARACTER_ASSETS[^=]*= \{(.*?)\n\};", ts, re.S).g
 CHAR = {}
 for name, body in re.findall(r"\n  (\w+): \{(.*?)\n  \},", char_block, re.S):
     CHAR[name] = parse_map(body)
-OW_KEY = open(os.path.join(ROOT, "_build", "ow_key.txt")).read().strip()
+WEATHER_API = "https://grumpyweather-weather.agilelabs-pl.workers.dev/"  # Cloudflare Worker in ../weather-proxy
 
 data = {"phrases": {k: P[k] for k in WEATHER_KEYS}, "errors": {k: P[k] for k in ERROR_KEYS},
-        "assets": CHAR, "pictos": white, "owKey": OW_KEY}
+        "assets": CHAR, "pictos": white, "api": WEATHER_API}
 os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
 with open(os.path.join(ROOT, "assets", "ww-data.js"), "w", encoding="utf-8") as f:
     f.write("window.WW_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
