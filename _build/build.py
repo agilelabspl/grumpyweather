@@ -657,7 +657,8 @@ apps_page()
 # ---------------------------------------------------------------- home
 def home():
     char_cards = "".join(f'<a class="card" href="/characters/" style="text-align:center"><img src="{img(c, "rain")}" alt="{e(n)}" width="160" height="146" loading="lazy"><h3>{e(n)}</h3><p class="muted">{e(t)}</p></a>' for c, n, t, _ in CHARS)
-    faq = [("What is Whatever Weather?", "A free iPhone weather app with attitude. It shows your current weather, a three day forecast and a sarcastic line from a grumpy character. It used to be called Grumpy Weather."),
+    faq = [("What is Grumpy Weather?", "Grumpy Weather is a free sarcastic weather app for iPhone, now called Whatever Weather. It shows your real weather and a three day forecast from OpenWeather, plus a grumpy line from a cartoon character who complains about it. It also has Home Screen widgets."),
+           ("What is Whatever Weather?", "A free iPhone weather app with attitude. It shows your current weather, a three day forecast and a sarcastic line from a grumpy character. It used to be called Grumpy Weather."),
            ("Is it free?", "Yes. The app and widgets are free. Four character packs are optional one-time purchases. No subscription, no ads, no account."),
            ("Where does the weather come from?", "OpenWeather, in the app and on this site."),
            ("Is there an Android version?", "Not right now. Whatever Weather is iPhone only.")]
@@ -675,25 +676,48 @@ def home():
 <div class="card"><h3>2. It reacts</h3><p class="muted">Eleven kinds of weather, each with its own set of sarcastic lines.</p></div>
 <div class="card"><h3>3. It sits on your Home Screen</h3><p class="muted">Small, medium and large widgets. <a href="/funny-weather-widget/">See the widget</a>.</p></div>
 </div></div></section>
+<section class="block"><div class="narrow prose"><h2>Grumpy weather, with attitude</h2>
+<p>Grumpy Weather started as a small joke: what if your weather app was as tired of the weather as you are? It is now called Whatever Weather, and it still does the same thing. You get a real forecast, then a grumpy, grouchy comment about it. Crummy weather gets the complaints it deserves. Nice weather gets complaints too.</p>
+<p>Think of it as grumpy meteorology: real numbers, bad attitude. If you were looking for a grumpy forecast, a weather app with attitude or a grumpy cat weather app, this is the one.</p></div></section>
 <section class="block"><div class="shell"><h2>Pick who complains</h2><div class="grid-4">{char_cards}</div></div></section>
 <section class="block"><div class="shell"><h2>What it says about your weather</h2><p class="muted">Rain, snow, heat or fog. Each kind of weather has its own lines.</p>{related("")}</div></section>
 <section class="block"><div class="narrow"><h2>Questions</h2>{faq_html(faq)}</div></section>
 {cta_band("home")}'''
     app_schema = {"@context": "https://schema.org", "@type": "MobileApplication", "name": "Whatever Weather",
-                  "alternateName": "Grumpy Weather", "operatingSystem": "iOS 17.0 or later", "applicationCategory": "WeatherApplication",
+                  "alternateName": ["Grumpy Weather", "Grumpy Weather App", "Grouchy Weather"],
+                  "description": "A free sarcastic weather app for iPhone. Real forecast from OpenWeather, grumpy characters, funny lines and Home Screen widgets.",
+                  "operatingSystem": "iOS 17.0 or later", "applicationCategory": "WeatherApplication",
                   "url": SITE + "/", "downloadUrl": "https://apps.apple.com/app/id%s" % APP_ID,
+                  "sameAs": ["https://apps.apple.com/app/id%s" % APP_ID],
                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
-    PAGES.append(("", layout("", "Whatever Weather: Funny Sarcastic Weather App for iPhone (Grumpy Weather)",
-        "Whatever Weather (formerly Grumpy Weather): a free sarcastic weather app for iPhone. Real forecast, grumpy characters, funny lines, widgets. Try it in your browser.",
-        body, None, [app_schema, faq_schema(faq)], og_img="/img/og/home.jpg")))
+    site_schema = {"@context": "https://schema.org", "@type": "WebSite", "name": "Whatever Weather",
+                   "alternateName": ["Grumpy Weather", "grumpyweather.com"], "url": SITE + "/"}
+    PAGES.append(("", layout("", "Grumpy Weather App: Sarcastic Weather for iPhone (now Whatever Weather)",
+        "Grumpy Weather, now Whatever Weather: a free sarcastic weather app for iPhone. Real forecast, grumpy characters, funny lines and widgets. Try it in your browser.",
+        body, None, [site_schema, app_schema, faq_schema(faq)], og_img="/img/og/home.jpg")))
 home()
 
 # ---------------------------------------------------------------- write
 BAD = re.compile(r"[—–]| - ")
 problems = []
+# lastmod changes only when a page's HTML actually changes
+OLD_LASTMOD = {}
+try:
+    with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
+        OLD_LASTMOD = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", f.read()))
+except FileNotFoundError:
+    pass
+LASTMOD = {}
 for slug, doc in PAGES:
     path = os.path.join(ROOT, slug, "index.html") if slug else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    loc = SITE + ("/%s/" % slug if slug else "/")
+    try:
+        with open(path, encoding="utf-8") as f:
+            same = f.read() == doc
+    except FileNotFoundError:
+        same = False
+    LASTMOD[loc] = OLD_LASTMOD.get(loc, TODAY) if same else TODAY
     with open(path, "w", encoding="utf-8") as f:
         f.write(doc)
     visible = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", doc, flags=re.S)
@@ -709,9 +733,26 @@ for old, new in REDIRECTS.items():
                 '<meta name="robots" content="noindex,follow"><link rel="canonical" href="%s%s">'
                 '<meta http-equiv="refresh" content="0; url=%s"></head><body><a href="%s">This page moved.</a></body></html>' % (SITE, new, new, new))
 
-urls = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (SITE + ("/%s/" % s if s else "/"), TODAY) for s, _ in PAGES)
+urls = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (loc, LASTMOD[loc]) for loc in LASTMOD)
 with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
+
+# llms.txt: plain summary for AI crawlers (llmstxt.org format)
+def meta_of(doc):
+    t = re.search(r"<title>(.*?)</title>", doc).group(1)
+    d = re.search(r'<meta name="description" content="(.*?)">', doc).group(1)
+    return html.unescape(t).replace(" | Whatever Weather", ""), html.unescape(d)
+llms = ["# Whatever Weather (formerly Grumpy Weather)", "",
+        "> A free sarcastic weather app for iPhone. It shows the real weather and a three day forecast from OpenWeather, "
+        "plus a grumpy line from a cartoon character. Small, medium and large Home Screen widgets. No account, no ads, no subscription. "
+        "Character packs are optional one-time purchases. iPhone only (iOS 17 or later).", "",
+        "Grumpy Weather is the old name of Whatever Weather. Both names refer to the same app.", "",
+        "- App Store: https://apps.apple.com/app/id%s" % APP_ID, "- Website: %s/" % SITE, "", "## Pages", ""]
+for slug, doc in PAGES:
+    t, d = meta_of(doc)
+    llms.append("- [%s](%s): %s" % (t, SITE + ("/%s/" % slug if slug else "/"), d))
+with open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8") as f:
+    f.write("\n".join(llms) + "\n")
 print("pages:", len(PAGES))
 for p in problems:
     print("DASH:", p)
