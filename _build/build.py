@@ -665,7 +665,7 @@ def home():
     body = f'''<section class="hero"><div class="shell hero-grid">
 <div>
 <div class="eyebrow">Free on the App Store</div>
-<h1>The sarcastic weather app that complains back</h1>
+<h1>The funny, sarcastic weather app that complains back</h1>
 <p class="lead">Whatever Weather gives you the real forecast and a grumpy line about it. Rain, sun, snow: nobody is impressed. Try it right here with your city.</p>
 <div class="store-row">{badge("home-hero")}<span class="store-note">iPhone. No account. No ads.</span></div>
 </div>
@@ -678,7 +678,8 @@ def home():
 </div></div></section>
 <section class="block"><div class="narrow prose"><h2>Grumpy weather, with attitude</h2>
 <p>Grumpy Weather started as a small joke: what if your weather app was as tired of the weather as you are? It is now called Whatever Weather, and it still does the same thing. You get a real forecast, then a grumpy, grouchy comment about it. Crummy weather gets the complaints it deserves. Nice weather gets complaints too.</p>
-<p>Think of it as grumpy meteorology: real numbers, bad attitude. If you were looking for a grumpy forecast, a weather app with attitude or a grumpy cat weather app, this is the one.</p></div></section>
+<p>Think of it as grumpy meteorology: real numbers, bad attitude. If you were looking for a grumpy forecast, a weather app with attitude or a grumpy cat weather app, this is the one.</p>
+<p>Comparing options? See our list of the <a href="/best-funny-weather-apps/">best funny weather apps for iPhone</a>: sarcastic, rude, cute and weird, with what each one does.</p></div></section>
 <section class="block"><div class="shell"><h2>Pick who complains</h2><div class="grid-4">{char_cards}</div></div></section>
 <section class="block"><div class="shell"><h2>What it says about your weather</h2><p class="muted">Rain, snow, heat or fog. Each kind of weather has its own lines.</p>{related("")}</div></section>
 <section class="block"><div class="narrow"><h2>Questions</h2>{faq_html(faq)}</div></section>
@@ -692,8 +693,8 @@ def home():
                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
     site_schema = {"@context": "https://schema.org", "@type": "WebSite", "name": "Whatever Weather",
                    "alternateName": ["Grumpy Weather", "grumpyweather.com"], "url": SITE + "/"}
-    PAGES.append(("", layout("", "Grumpy Weather App: Sarcastic Weather for iPhone (now Whatever Weather)",
-        "Grumpy Weather, now Whatever Weather: a free sarcastic weather app for iPhone. Real forecast, grumpy characters, funny lines and widgets. Try it in your browser.",
+    PAGES.append(("", layout("", "Grumpy Weather: Funny, Sarcastic Weather App for iPhone",
+        "Grumpy Weather, now Whatever Weather: a free funny, sarcastic weather app for iPhone. Real forecast, grumpy characters, funny lines and widgets. Try it in your browser.",
         body, None, [site_schema, app_schema, faq_schema(faq)], og_img="/img/og/home.jpg")))
 home()
 
